@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>kitsupoi</title><style>
+:root{--h:#0a0a0a;--h2:#1a1a1a;--o:#ff6a00;--p:#fff;--a:#888}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--h);color:var(--p);font-family:Arial;padding:20px 20px 120px;background-size:cover;background-position:center;background-attachment:fixed;position:relative}
+body::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,var(--overlay,0.85));z-index:-1;pointer-events:none}
+h1{text-align:center;color:var(--o);margin-bottom:10px;font-size:24px;position:relative;z-index:1}
+.btn{padding:8px 12px;margin:4px;border:0;border-radius:6px;background:var(--o);color:var(--h);font-weight:bold;cursor:pointer;position:relative;z-index:2}
+.btn.h{background:#f44336;color:#fff}.btn.s{background:#4caf50;color:#fff}.btn.g{background:#555;color:#fff}
+input,select,textarea{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid #333;background:var(--h2);color:var(--p);font-size:12px;position:relative;z-index:2}
+select[multiple]{height:220px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(10,10,10,.98);border-top:2px solid var(--o);padding:8px;z-index:999}
+.nav button{flex:1;padding:10px;background:var(--h2);border:1px solid #333;border-radius:8px;color:var(--p);font-size:11px;cursor:pointer;position:relative;z-index:2}
+.nav button.active{background:var(--o);color:var(--h)}
+#admin{display:none;margin-top:20px;padding:12px;background:var(--h2);border-radius:10px;font-size:12px;position:relative;z-index:2}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:15px;position:relative;z-index:1}
+.card{background:var(--h2);border:1px solid #333;border-radius:10px;overflow:hidden;cursor:pointer;position:relative;z-index:2}
+.card img{width:100%;height:180px;object-fit:cover}
+.card h4{font-size:12px;text-align:center;padding:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.g{font-size:10px;color:var(--a);text-align:center;padding:0 4px 6px;display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.m-box{background:var(--h2);padding:15px;border-radius:12px;border:2px solid var(--o);max-width:500px;width:100%;max-height:85vh;overflow:auto;position:relative;z-index:10000}
+.close{float:right;font-size:24px;color:var(--o);cursor:pointer;position:relative;z-index:10001}
+.player{width:100%;border-radius:8px;background:#000;margin-top:10px}
+.ads{margin:15px 0;text-align:center;min-height:250px;position:relative;z-index:1}
+#status{color:#0f0;font-size:11px;text-align:center;margin:5px 0;position:relative;z-index:2}
+.filter{background:var(--h2);padding:12px;border-radius:8px;margin:15px 0;border:1px solid var(--o);position:relative;z-index:2}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{padding:6px 10px;background:#333;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid #444;transition:.2s;position:relative;z-index:3;user-select:none}
+.tag.on{}background:var(--o);color:var(--h);border-color:var(--o)}
+.announce{background:linear-gradient(90deg,#ff6a00,#ff9500);color:#000;padding:10px;border-radius:8px;margin:15px 0;text-align:center;font-weight:bold;font-size:13px;position:relative;z-index:2}
+.announce img{max-width:100%;border-radius:6px;margin-top:8px}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.3);cursor:pointer}
+.dot.active{background:#000}
+.popbox{background:var(--h2);padding:20px;border-radius:15px;border:3px solid var(--o);max-width:450px;width:95%;max-height:80vh;overflow:auto;text-align:center;position:relative;z-index:10001}
+.popbox h3{color:var(--o);margin-bottom:10px;font-size:18px}
+.popbox.slider{margin:15px 0}
+.popbox img{max-width:100%;border-radius:8px}
+.popbox.dots{margin-top:10px}
+.popbox.btn-wrap{display:flex;gap:8px;margin-top:15px}
+</style></head><body>
+<h1>kitsupoi</h1>
+<div id="status">loading...</div>
+<button class="btn" id="back" style="display:none">kembali</button>
+
+<div id="announceBox"></div>
+
+<div id="popAnnounce" class="modal"><div class="popbox">
+<span class="close" id="xPop" onclick="closePop()">&times;</span>
+<h3 id="popTitle">📢 Pengumuman</h3>
+<div id="popSlider" class="slider"></div>
+<div id="popDots" class="dots"></div>
+<div class="btn-wrap">
+<button class="btn g" onclick="closePop(true)">Jangan tampilkan lagi</button>
+<button class="btn s" onclick="closePop()">Tutup</button>
+</div>
+</div></div>
+
+<div class="filter">
+<input id="search" placeholder="🔍 cari judul anime...">
+<h4 style="color:var(--o);font-size:13px;margin-top:10px">filter genre - klik buat pilih</h4>
+<div id="tags" class="tags"></div>
+<button class="btn" id="reset" style="background:#555;margin-top:6px">reset filter</button>
+</div>
+
+<div id="ads1" class="ads"><!-- KODE IKLAN --></div>
+<div id="list">loading...</div>
+<div id="ads2" class="ads"><!-- KODE IKLAN --></div>
+
+<div id="modal" class="modal"><div class="m-box"><span class="close" id="x">&times;</span><h3 id="mj" style="color:var(--o);margin-bottom:10px"></h3><div id="ep"></div><div id="pv"></div>
+<div id="ads3" class="ads"><!-- KODE IKLAN --></div>
+<div style="border-top:2px dashed #4caf50;margin-top:15px;padding-top:10px"></div>
+<h4 style="color:#4caf50;margin-bottom:8px">💬 Komentar Video</h4>
+<div id="klist" style="max-height:180px;overflow:auto;font-size:11px;margin:8px 0;border:1px solid #4caf50;border-radius:6px;padding:5px">loading...</div>
+<input id="kn" placeholder="nama/anonim">
+<textarea id="kk" rows="2" placeholder="Komentar buat anime ini..."></textarea>
+<button class="btn s" onclick="sendKom()" style="width:100%;margin-top:6px;background:#4caf50">Kirim Komentar</button>
+</div></div>
+
+<div id="login" class="modal"><div class="m-box" style="max-width:300px"><h3 style="color:var(--o);margin-bottom:10px;text-align:center">admin login</h3><input id="pass" type="password" placeholder="password"><button class="btn s" onclick="login()" style="width:100%;margin-top:8px">masuk</button></div></div>
+
+<div id="modalKritik" class="modal"><div class="m-box" style="max-width:400px"><span class="close" id="xKritik">&times;</span><h3 style="color:#ff9500;margin-bottom:10px;text-align:center">📢 Kritik & Saran Website</h3>
+<b style="font-size:12px">Kritik buat kitsupoi:</b>
+<textarea id="teksKritikNav" rows="4" placeholder="Contoh: loading lama, minta genre baru, player error, dll..."></textarea>
+<button class="btn s" onclick="sendKritikNav()" style="width:100%;margin-top:8px;background:#ff9500">Kirim ke Admin</button>
+</div></div>
+
+<div id="admin"><h3 style="color:var(--o)">panel admin</h3>
+<button class="btn s" onclick="buatTable()" style="width:100%;margin-bottom:10px">1. Klik ini dulu buat bikin table</button>
+<h4>🎨 Ganti Background</h4>
+<input id="bgImg" placeholder="link gambar background catbox">
+<input id="bgOverlay" type="number" step="0.05" min="0" max="1" value="0.85" placeholder="overlay gelap 0-1">
+<button class="btn s" onclick="saveBg()" style="width:100%">simpan background</button>
+<button class="btn h" onclick="resetBg()" style="width:100%;margin-top:5px">reset background</button>
+<hr style="margin:15px 0;border-color:#333">
+<h4>📢 Pengumuman Slide + Pop-up</h4>
+<input id="anTeks" placeholder="teks pengumuman">
+<textarea id="anImg" rows="3" placeholder="link gambar catbox per baris 1 gambar"></textarea>
+<button class="btn s" onclick="saveAnnounce()" style="width:100%">simpan pengumuman</button>
+<button class="btn h" onclick="delAnnounce()" style="width:100%;margin-top:5px">hapus pengumuman</button>
+<hr style="margin:15px 0;border-color:#333">
+<h4>tambah anime</h4><input id="j" placeholder="judul"><input id="g" placeholder="link poster catbox"><h4>genre - ctrl+klik multi</h4><select id="gn" multiple>
+<option>Action</option><option>Ahegao</option><option>Anal</option><option>Armpit</option><option>BDSM</option><option>Big Boobs</option><option>Blackmail</option><option>Blonde</option><option>Blowjob</option><option>Bondage</option><option>Cheating</option><option>Comedy</option><option>Creampie</option><option>Dark Skin</option><option>DILF</option><option>Elf</option><option>Exhibitionism</option><option>Fellatio</option><option>Female Monster</option><option>Femdom</option><option>Footjob</option><option>Forced</option><option>Furry</option><option>Futanari</option><option>Gangbang</option><option>Gore</option><option>Gyaru</option><option>Handjob</option><option>Harem</option><option>Horror</option><option>Housewife</option><option>Humiliation</option><option>Hypnosis</option><option>Incest</option><option>Intercrural</option><option>JAV</option><option>Lactation</option><option>Loli</option><option>Maid</option><option>Male Monster</option><option>Masturbation</option><option>Megane</option><option>MILF</option><option>Mind Control</option><option>Monster</option><option>NTR</option><option>Nurse</option><option>Old Man</option><option>Onee-san</option><option>Oral</option><option>Paizuri</option><option>Pantyhose</option><option>Pregnant</option><option>Prostitution</option><option>Rape</option><option>Romance</option><option>Saimin</option><option>Schoolgirl</option><option>Semi-Hentai</option><option>Sex Toys</option><option>Shibari</option><option>Shota</option><option>Stockings</option><option>Succubus</option><option>Supernatural</option><option>Swimsuit</option><option>Tentacles</option><option>Threesome</option><option>Tsundere</option><option>Ugly Bastard</option><option>Uncensored</option><option>Vanilla</option><option>Virgin</option><option>Yaoi</option><option>Yuri</option>
+</select><h4>episode - link MP4 catbox</h4><input id="en" type="number" placeholder="no ep"><input id="ef" placeholder="https://files.catbox.moe/xxx.mp4"><button class="btn s" id="add">+ add</button><div id="lep" style="font-size:10px;margin:6px 0"></div><button class="btn s" id="up" style="width:100%">simpan eps</button><button class="btn" id="res" style="width:100%;background:#555">reset ep</button><button class="btn" id="lo" style="width:100%;margin-top:10px">logout</button>
+<h4 style="color:var(--o);margin-top:15px">📢 Kritik Masuk</h4>
+<div id="listKritik" style="max-height:200px;overflow:auto;font-size:11px"></div>
+</div>
+<div class="nav"><button id="home" class="active">home</button><button id="mark">bookmark</button><button id="kritikNav">📢 kritik</button><button id="adminb">admin</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// CONFIG LU KITSUPOI
+const SUPA_URL='https://xsfxlqagazspbqqugsh.supabase.co', SUPA_KEY='sb_publishable_u4PzFxsvpOU5-XMTOHc3lw_e_4SM3Sg', ADMIN_PASS='zuldev';
+const db=supabase.createClient(SUPA_URL,SUPA_KEY);
+
+let isA=0,eps=[],all=[],tags=[],cur=null,filtered=[];
+let slideIdx=0,slideInt,popSlideIdx=0,popSlideInt;
+const $=id=>document.getElementById(id);
+
+function st(t,c='#0f0'){$('status').innerText=t;$('status').style.color=c}
+
+// PERBAIKAN SQL DI SINI (menggunakan kutip tunggal untuk default dan JSON valid)
+async function buatTable(){
+  st('bikin table...','#ff6a00');
+  alert('Buka Supabase > SQL Editor > Run SQL ini:\n\ncreate table if not exists data (id int8 primary key, anime jsonb default \'[]\', komen jsonb default \'{}\', kritik jsonb default \'[]\', announce jsonb default \'{"teks":"","img":[]}\', bg jsonb default \'{"img":"","overlay":0.85}\');\ninsert into data (id) values (1) on conflict do nothing;\nalter table data enable row level security;\ncreate policy "public all" on data for all using (true) with check (true);');
+  st('SQL muncul di alert');
+}
+
+async function getData(){
+  try{
+    let {data,error}=await db.from('data').select('*').eq('id',1).single();
+    if(error||!data){
+      await db.from('data').insert({id:1,anime:[],komen:{},kritik:[],announce:{teks:'',img:[]},bg:{img:'',overlay:0.85}});
+      return {anime:[],komen:{},kritik:[],announce:{teks:'',img:[]},bg:{img:'',overlay:0.85}}
+    }
+    return data;
+  }catch(e){
+    st('GAGAL KONEK: '+e.message, '#f44336');
+    console.error(e);
+    throw e;
+  }
+}
+async function saveData(d){await db.from('data').update(d).eq('id',1)}
+
+async function saveBg(){let img=$('bgImg').value,ov=$('bgOverlay').value;let data=await getData();data.bg={img:img,overlay:parseFloat(ov)||0.85};await saveData(data);applyBg(data.bg);alert('background disimpan ✅')}
+async function resetBg(){if(confirm('reset background?')){let data=await getData();data.bg={img:'',overlay:0.85};await saveData(data);$('bgImg').value='';$('bgOverlay').value='0.85';applyBg(data.bg)}}
+function applyBg(bg){if(bg.img){document.body.style.backgroundImage=`url(${bg.img})`}else{document.body.style.backgroundImage=''}document.documentElement.style.setProperty('--overlay',bg.overlay||0.85)}
+
+$('home').onclick=()=>{document.querySelectorAll('.nav button').forEach((b,i)=>b.classList.toggle('active',i==0));filter()};
+$('mark').onclick=()=>{document.querySelectorAll('.nav button').forEach((b,i)=>b.classList.toggle('active',i==1));let b=JSON.parse(localStorage.b||'[]');filtered=all.filter(a=>b.includes(a.id));render(filtered)};
+$('kritikNav').onclick=()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));$('teksKritikNav').value='';$('modalKritik').style.display='flex'};
+$('adminb').onclick=()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));$('pass').value='';$('login').style.display='flex'};
+function login(){if($('pass').value===ADMIN_PASS){isA=1;$('login').style.display='none';$('admin').style.display='block';$('back').style.display='inline-block';load();loadKritik()}else{alert('salah')}}
+$('back').onclick=()=>{isA=0;$('admin').style.display='none';$('back').style.display='none';$('home').click()};
+$('lo').onclick=$('back').onclick;
+$('x').onclick=()=>{$('modal').style.display='none';$('pv').innerHTML=''};
+$('xKritik').onclick=()=>$('modalKritik').style.display='none';
+
+async function saveAnnounce(){
+  let t=$('anTeks').value;
+  let imgs=$('anImg').value.split('\n').map(x=>x.trim()).filter(x=>x!='');
+  let data=await getData();
+  data.announce={teks:t,img:imgs};
+  await saveData(data);
+  loadAnnounce();
+  localStorage.removeItem('hideAnnounce');
+  alert('pengumuman disimpan ✅')
+}
+async function delAnnounce(){
+  if(confirm('hapus pengumuman?')){
+    let data=await getData();
+    data.announce={teks:'',img:[]};
+    await saveData(data);
+    $('anTeks').value='';
+    $('anImg').value='';
+    loadAnnounce()
+  }
+}
+
+async function loadAnnounce(){
+  let data=await getData();
+  let p=data.announce||{};
+  let imgs=Array.isArray(p.img)?p.img:[p.img].filter(x=>x&&x.trim()!='');
+
+  clearInterval(slideInt);
+  if((p.teks && p.teks.trim()!='') || imgs.length>0){
+    let html=`<div class="announce">`;
+    if(p.teks && p.teks.trim()!='')html+=`📢 ${p.teks}<br>`;
+    if(imgs.length>0){
+      html+=`<div id="slider" style="position:relative;overflow:hidden;border-radius:6px;margin-top:8px">
+        <div id="slides" style="display:flex;transition:transform 0.5s ease"></div>
+        ${imgs.length>1?`<button onclick="prevSlide()" style="position:absolute;left:5px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.5);border:0;color:#fff;padding:5px 10px;border-radius:50%;cursor:pointer;z-index:10">‹</button>
+        <button onclick="nextSlide()" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.5);border:0;color:#fff;padding:5px 10px;border-radius:50%;cursor:pointer;z-index:10">›</button>`:''}
+      </div>`;
+      if(imgs.length>1)html+=`<div class="dots" id="dots"></div>`;
+    }
+    html+=`</div>`;
+    $('announceBox').innerHTML=html;
+
+    if(imgs.length>0){
+      $('slides').innerHTML=imgs.map(img=>`<img src="${img}" style="width:100%;flex-shrink:0" onerror="this.style.display='none'">`).join('');
+      if(imgs.length>1)$('dots').innerHTML=imgs.map((_,i)=>`<div class="dot ${i==0?'active':''}" onclick="showSlide(${i})"></div>`).join('');
+      showSlide(0);
+      if(imgs.length>1)slideInt=setInterval(nextSlide,4000);
+    }
+  }else{
+    $('announceBox').innerHTML='';
+  }
+
+  if(isA){
+    $('anTeks').value=p.teks||'';
+    $('anImg').value=imgs.join('\n');
+    $('bgImg').value=data.bg.img||'';
+    $('bgOverlay').value=data.bg.overlay||0.85;
+  }
+  applyBg(data.bg);
+
+  if(!isA && p.teks && p.teks.trim()!='' &&!localStorage.hideAnnounce){
+    showPop(p,imgs);
+  }
+}
+
+function showPop(p,imgs){
+  $('popTitle').innerText='📢 '+ (p.teks||'Pengumuman');
+  if(imgs.length>0){
+    $('popSlider').innerHTML=`<div id="popSlides" style="display:flex;transition:transform 0.5s ease">${imgs.map(img=>`<img src="${img}" style="width:100%;flex-shrink:0" onerror="this.style.display='none'">`).join('')}</div>`;
+    if(imgs.length>1){
+      $('popDots').innerHTML=imgs.map((_,i)=>`<div class="dot ${i==0?'active':''}" onclick="showPopSlide(${i})"></div>`).join('');
+      clearInterval(popSlideInt);
+      popSlideInt=setInterval(nextPopSlide,3500);
+    }else{
+      $('popDots').innerHTML='';
+    }
+    showPopSlide(0);
+  }else{
+    $('popSlider').innerHTML='';
+    $('popDots').innerHTML='';
+  }
+  $('popAnnounce').style.display='flex';
+}
+function showPopSlide(n){
+  let slides=$('popSlides');if(!slides)return;
+  let total=slides.children.length;
+  popSlideIdx=(n+total)%total;
+  slides.style.transform=`translateX(-${popSlideIdx*100}%)`;
+  document.querySelectorAll('#popDots.dot').forEach((d,i)=>d.classList.toggle('active',i==popSlideIdx));
+}
+function nextPopSlide(){showPopSlide(popSlideIdx+1)}
+function closePop(hide){
+  $('popAnnounce').style.display='none';
+  clearInterval(popSlideInt);
+  if(hide)localStorage.hideAnnounce='1';
+}
+
+function showSlide(n){
+  let slides=$('slides');if(!slides)return;
+  let total=slides.children.length;
+  slideIdx=(n+total)%total;
+  slides.style.transform=`translateX(-${slideIdx*100}%)`;
+  document.querySelectorAll('#dots.dot').forEach((d,i)=>d.classList.toggle('active',i==slideIdx));
+}
+function nextSlide(){showSlide(slideIdx+1)}
+function prevSlide(){showSlide(slideIdx-1)}
+
+let startX=0;
+document.addEventListener('touchstart',e=>{if(e.target.closest('#slider')||e.target.closest('#popSlider'))startX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{if(e.target.closest('#slider')){
+  let diff=startX-e.changedTouches[0].clientX;
+  if(diff>50)nextSlide();
+  if(diff<-50)prevSlide();
+}});
+document.addEventListener('touchend',e=>{if(e.target.closest('#popSlider')){
+  let diff=startX-e.changedTouches[0].clientX;
+  if(diff>50)nextPopSlide();
+  if(diff<-50)showPopSlide(popSlideIdx-1);
+}});
+
+function openEp(id){cur=all.find(a=>a.id==id);if(!cur)return;$('mj').innerText=cur.judul;$('pv').innerHTML='';let h='<h4>pilih episode:</h4>';if(cur.eps&&cur.eps.length){cur.eps.sort((a,b)=>a.n-b.n).forEach(e=>h+=`<button class="btn" style="width:100%;text-align:left;margin:4px 0" onclick="play(${e.n},'${e.l}')">▶ Ep ${e.n}</button>`)}else h+='<p style="color:var(--a)">kosong</p>';$('ep').innerHTML=h;$('kn').value='';$('kk').value='';loadKom();$('modal').style.display='flex'}
+function play(n,l){$('pv').innerHTML=`<h4 style="color:var(--o);margin:10px 0">Ep ${n}</h4><video class="player" controls autoplay src="${l}"></video>`}
+
+async function sendKritikNav(){let t=$('teksKritikNav').value;if(!t)return alert('isi kritik dulu!');let data=await getData();if(!data.kritik)data.kritik=[];data.kritik.unshift({id:Date.now(),anime:'Umum/Website',pesan:t,t:Date.now()});await saveData(data);$('teksKritikNav').value='';alert('kritik terkirim ke admin ✅');$('modalKritik').style.display='none'}
+
+async function sendKom(){let n=$('kn').value,k=$('kk').value;if(!k||!cur)return alert('isi komentar!');let data=await getData();if(!data.komen[cur.id])data.komen[cur.id]=[];data.komen[cur.id].unshift({id:Date.now(),nama:n||'anonim',pesan:k,t:Date.now()});await saveData(data);$('kk').value='';loadKom()}
+async function loadKom(){let data=await getData();let d=data.komen[cur.id]||[];$('klist').innerHTML=d.length?d.map(x=>`<div style="background:#222;padding:6px;border-radius:5px;margin:4px 0;border-left:2px solid #4caf50"><b style="color:#4caf50">${x.nama}</b> <span style="font-size:9px;color:var(--a)">${new Date(x.t).toLocaleDateString('id')}</span><br>${x.pesan}${isA?`<button class="btn h" style="padding:1px 4px;font-size:8px;float:right" onclick="delKom(${x.id})">x</button>`:''}</div>`).join(''):'belum ada komentar 🗿'}
+async function delKom(id){if(confirm('hapus?')){let data=await getData();data.komen[cur.id]=data.komen[cur.id].filter(x=>x.id!=id);await saveData(data);loadKom()}}
+
+$('add').onclick=()=>{let n=$('en').value,l=$('ef').value;if(!n||!l)return alert('isi link MP4 catbox!');if(eps.find(e=>e.n==n))return alert('udah ada');eps.push({n:+n,l});eps.sort((a,b)=>a.n-b.n);$('en').value='';$('ef').value='';updEp()};
+function updEp(){$('lep').innerHTML=eps.length?eps.map(e=>`ep ${e.n} - ${e.l.slice(0,40)}...`).join('<br>'):'belum ada'}
+$('res').onclick=()=>{eps=[];updEp()};
+
+$('up').onclick=async()=>{let btn=$('up');btn.disabled=1;let j=$('j').value.trim(),g=$('g').value.trim(),gn=Array.from($('gn').selectedOptions).map(o=>o.value).join(', ');if(!j||!g||!eps.length){alert('lengkapi! judul + poster catbox + ep');btn.disabled=0;return}st('simpan...','#ff6a00');let data=await getData();let idx=data.anime.findIndex(a=>a.judul.toLowerCase()==j.toLowerCase());if(idx>-1){data.anime[idx].eps=[...data.anime[idx].eps,...eps];data.anime[idx].genre=gn}else{data.anime.push({id:Date.now(),judul:j,gambar:g,genre:gn,eps:eps})};await saveData(data);eps=[];updEp();load();alert('tersimpan!');btn.disabled=0};
+
+$('reset').onclick=()=>{tags=[];$('search').value='';drawTags();filter()};
+$('search').oninput=filter;
+
+function drawTags(){
+  let set=new Set();
+  all.forEach(a=>a.genre&&a.genre.split(', ').forEach(t=>set.add(t)));
+  $('tags').innerHTML=Array.from(set).sort().map(t=>`<div class="tag ${tags.includes(t)?'on':''}" data-t="${t}">${t}</div>`).join('');
+  document.querySelectorAll('.tag').forEach(d=>d.onclick=()=>{t=d.dataset.t;tags=tags.includes(t)?tags.filter(x=>x!=t):[...tags,t];drawTags();filter()})
+}
+
+function filter(){let q=$('search').value.toLowerCase();filtered=all.filter(a=>{let matchSearch=!q||a.judul.toLowerCase().includes(q);let matchTag=!tags.length||(a.genre&&tags.every(t=>a.genre.split(', ').includes(t)));return matchSearch&&matchTag});render(filtered)}
+
+function render(d){$('list').innerHTML=d.length?d.map(a=>{let ep=a.eps?a.eps.length:0,tg=a.genre?a.genre.split(', ').slice(0,3).map(x=>`<span class="g">${x}</span>`).join(''):'';return `<div class="card" onclick="openEp(${a.id})"><button class="btn" style="position:absolute;top:5px;right:5px;padding:3px 6px;font-size:10px;background:rgba(0,0,0,.7);border:1px solid var(--o);color:var(--o);z-index:3" onclick="event.stopPropagation();let b=JSON.parse(localStorage.b||'[]');b=b.includes(${a.id})?b.filter(x=>x!=${a.id}):[...b,${a.id}];localStorage.b=JSON.stringify(b);alert(b.includes(${a.id})?'bookmark':'hapus')">★</button><img src="${a.gambar}" onerror="this.src='https://via.placeholder.com/130x180'"><h4>${a.judul}</h4><div class="g">${tg}</div><div class="g">${ep} eps</div>${isA?`<button class="btn h" style="width:100%;border-radius:0" onclick="event.stopPropagation();if(confirm('hapus anime?'))delAnime(${a.id})">x</button>`:''}</div>`}).join(''):'<div style="grid-column:1/-1;text-align:center;color:var(--a);margin:40px 0">anime kosong - tambah lewat admin</div>'}
+
+async function delAnime(id){let data=await getData();data.anime=data.anime.filter(x=>x.id!=id);await saveData(data);load()}
+
+async function load(){
+  st('loading...');
+  try{
+    let data=await getData();
+    all=data.anime||[];
+    drawTags();
+    filter();
+    loadAnnounce();
+    st('siap ✅');
+  }catch(e){
+    st('ERROR: '+e.message, '#f44336');
+  }
+}
+async function loadKritik(){let data=await getData();let k=data.kritik||[];$('listKritik').innerHTML=k.length?k.map(x=>`<div style="background:#222;padding:6px;border-radius:5px;margin:4px 0;border-left:2px solid #ff9500"><b style="color:#ff9500">${x.anime}</b> <span style="font-size:9px;color:var(--a)">${new Date(x.t).toLocaleDateString('id')}</span><br>${x.pesan}<button class="btn h" style="padding:1px 4px;font-size:8px;float:right" onclick="delKritik(${x.id})">x</button></div>`).join(''):'belum ada kritik';$('listKritik').scrollTop=0}
+async function delKritik(id){if(confirm('hapus kritik?')){let data=await getData();data.kritik=data.kritik.filter(x=>x.id!=id);await saveData(data);loadKritik()}}
+
+load();
+</script></body></html>
